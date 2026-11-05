@@ -5,6 +5,29 @@ The renders which can be added, but at the cost of latency:
 ![Screenshot 2025-04-07 214545](https://github.com/user-attachments/assets/b65e262f-a7e7-4c77-8c5d-1467fc9ac9d3)
 
 
+## Frontend
+
+The UI is a single page served by Flask at `/`: plain HTML, CSS and JavaScript with no build step, so the `ubuntu:22.04` Docker image needs nothing extra. Files:
+
+- `templates/index.html`: app shell and views
+- `templates/problem.html`: the problem statement page
+- `static/css/app.css` and `static/js/app.js`: styles and logic
+- `static/fonts/`: self-hosted IBM Plex, SIL OFL
+- `static/samples/`: sample manifest and CSV templates
+
+| Page | What it does | APIs |
+|---|---|---|
+| Overview | Station status, zones and container fill, waste, recent activity, setup checklist | `/api/state`, `/api/waste/identify`, `/api/logs` |
+| Cargo intake | Drag-and-drop CSV import, one-click sample manifest, compute placement, sortable placement table | `/api/import/*`, `/api/placement` |
+| Stowage map | Each container drawn from its open face (depth shown as tone), contents table | `/api/containers/<id>`, `/api/export/arrangement` |
+| Find & retrieve | Type-ahead search, location tag, highlighted target and blocking items, step-by-step retrieval, record retrieval or a new position | `/api/search`, `/api/retrieve`, `/api/place` |
+| Waste & return | Flagged waste, return plan and manifest under a weight limit, confirm undocking | `/api/waste/*` |
+| Time simulation | Next day and fast-forward with items used per day, history of what became waste | `/api/simulate/day` |
+| Activity log | Filter by date, action, item and user | `/api/logs` |
+| Problem statement | The hackathon brief with an API reference that links into the app | — |
+
+`/api/state`, `/api/items` and `/api/containers/<id>` are extra read-only endpoints that feed the dashboard.
+
 ## How to Run (Using Docker)
 
 This project is designed to be run inside a Docker container, following the Hackathon requirements.

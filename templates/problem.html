@@ -1,0 +1,272 @@
+<div class="doc">
+  <article class="doc-body" id="doc-body">
+    <h1 class="doc-title" id="h-problem">Cargo Stowage Management System</h1>
+    <p class="doc-meta">Problem statement · National Space Hackathon 2025</p>
+
+    <h2 id="ps-background">Background</h2>
+    <p class="doc-lede">Managing cargo inside a space station like the <strong>International Space Station (ISS)</strong> is an exceptionally complex task. Stowage operations, the act of storing and retrieving items, take up about 25% of each astronaut's time.</p>
+    <p>The task is to create a solution that addresses this problem by automating the workflow and packaging it into an application.</p>
+    <p>Every few months a <strong>resupply mission</strong> arrives, bringing a variety of cargo:</p>
+    <ul>
+      <li><strong>Food, water and medicine</strong> (consumables).</li>
+      <li><strong>Tools, equipment, spare parts and mission-specific hardware</strong> (equipment).</li>
+      <li><strong>Scientific instruments or experimental samples</strong> (payload).</li>
+    </ul>
+    <p>A poorly managed cargo space can lead to <strong>wasted time, difficulty accessing critical items, and severe inefficiencies</strong> during emergencies or high-priority missions. Astronauts should be able to rely on the cargo management and optimisation software.</p>
+
+    <h2 id="ps-objectives">Core objectives</h2>
+    <p>The software acts as a <strong>stowage advisor</strong> to the astronauts, ensuring:</p>
+    <ol>
+      <li><strong>Efficient placement of items.</strong> Suggest where to place new incoming cargo based on space availability, priority and accessibility, while handling the space constraint.</li>
+      <li><strong>Quick retrieval of items.</strong> When an astronaut searches for an item, suggest the one that can be retrieved fastest. Additional logic, such as preferring items that are about to expire, is welcome.</li>
+      <li><strong>Rearrangement optimisation.</strong> If a new shipment causes a space shortage, suggest rearranging certain items to optimise space usage.</li>
+      <li><strong>Waste disposal management.</strong> When items become unusable (expired or fully used), automatically categorise them as waste and suggest which container to move the waste into for undocking.</li>
+      <li><strong>Cargo return planning.</strong> Before a resupply module undocks, provide a clear plan for waste return and space reclamation.</li>
+      <li><strong>Logging</strong> of every action performed by the astronauts.</li>
+      <li><strong>Efficient algorithms.</strong> Power and compute are valuable resources in space; scores depend on this as well.</li>
+    </ol>
+
+    <h2 id="ps-definitions">Definitions</h2>
+    <h3>Storage containers</h3>
+    <div class="doc-figure">
+      <svg viewBox="0 0 220 230" role="img" aria-labelledby="fig-cont-t">
+        <title id="fig-cont-t">A cuboid container with its open face at the front, origin at the bottom-left corner</title>
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#d24a0e" stroke-width="1.2" opacity=".55"/>
+          </pattern>
+        </defs>
+        <path d="M58 46 L128 18 L188 18 L118 46 Z" fill="#f6c9ad" stroke="#16181d" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M118 46 L188 18 L188 168 L118 196 Z" fill="#f0b48f" stroke="#16181d" stroke-width="1.4" stroke-linejoin="round"/>
+        <rect x="58" y="46" width="60" height="150" fill="#fbe8dc" stroke="#16181d" stroke-width="1.4"/>
+        <rect x="58" y="46" width="60" height="150" fill="url(#hatch)"/>
+        <path d="M58 196 L128 168 L188 168 M128 168 L128 18" fill="none" stroke="#16181d" stroke-width="1" stroke-dasharray="4 3"/>
+        <circle cx="58" cy="196" r="3.5" fill="#16181d"/>
+        <text x="8" y="214" font-family="Plex Mono, monospace" font-size="11" fill="#16181d">(0, 0, 0)</text>
+        <text x="72" y="222" font-family="Plex Sans, sans-serif" font-size="12" fill="#464b55">Width</text>
+        <text x="158" y="198" font-family="Plex Sans, sans-serif" font-size="12" fill="#464b55">Depth</text>
+        <text x="194" y="98" font-family="Plex Sans, sans-serif" font-size="12" fill="#464b55" transform="rotate(90 194 98)">Height</text>
+        <text x="62" y="36" font-family="Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#9a3507">Open face</text>
+      </svg>
+      <div>
+        <p>Containers are cuboids. One face, typically one of the larger ones, is the <strong>open face</strong>: the only side through which items are inserted or removed.</p>
+        <p style="margin-top:10px">The origin is the bottom-left corner of the open face. Coordinates are <strong>(Width, Depth, Height)</strong>: width runs along the open face, depth runs into the container, height runs vertically.</p>
+      </div>
+    </div>
+
+    <h3>Retrieval</h3>
+    <ul>
+      <li>An item can only be moved <strong>directly perpendicular</strong> to the open face, straight out of the opening. Only <strong>visible</strong> items, those directly accessible from the open face, can be moved. No other item may obstruct the path of the desired item as it exits.</li>
+      <li>The <strong>steps needed for retrieval</strong> are the number of items that must be temporarily removed (and then placed back). An item that is already visible needs <strong>0 steps</strong>.</li>
+    </ul>
+
+    <h2 id="ps-input">Input data</h2>
+    <p>Example items. The evaluation uses thousands of items to test efficiency.</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Item ID</th><th>Name</th><th class="num">W × D × H (cm)</th><th class="num">Mass</th><th class="num">Priority</th><th>Expiry</th><th class="num">Uses</th><th>Preferred zone</th></tr></thead>
+        <tbody>
+          <tr><td class="id">001</td><td>Food Packet</td><td class="num">10 × 10 × 20</td><td class="num">5 kg</td><td class="num">80</td><td class="num">2025-05-20</td><td class="num">30</td><td>Crew Quarters</td></tr>
+          <tr><td class="id">002</td><td>Oxygen Cylinder</td><td class="num">15 × 15 × 50</td><td class="num">30 kg</td><td class="num">95</td><td>N/A</td><td class="num">100</td><td>Airlock</td></tr>
+          <tr><td class="id">003</td><td>First Aid Kit</td><td class="num">20 × 20 × 10</td><td class="num">2 kg</td><td class="num">100</td><td class="num">2025-07-10</td><td class="num">5</td><td>Medical Bay</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Width, depth and height</strong>: items may be rotated.</li>
+      <li><strong>Priority (1–100)</strong>: higher means more critical. Such items should be retrievable in fewer steps and get precedence for their preferred zones.</li>
+      <li><strong>Expiry date</strong>: after this date the item is waste.</li>
+      <li><strong>Usage limit</strong>: number of uses before the item becomes waste. One use is consumed each time an astronaut retrieves the item.</li>
+      <li><strong>Preferred zone</strong>: suggested area for placement. Placing an item elsewhere is allowed but costs points in priority efficiency.</li>
+    </ul>
+    <p>Example containers. The evaluation uses hundreds of containers.</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Zone</th><th>Container ID</th><th class="num">Width (cm)</th><th class="num">Depth (cm)</th><th class="num">Height (cm)</th></tr></thead>
+        <tbody>
+          <tr><td>Crew Quarters</td><td class="id">contA</td><td class="num">100</td><td class="num">85</td><td class="num">200</td></tr>
+          <tr><td>Airlock</td><td class="id">contB</td><td class="num">50</td><td class="num">85</td><td class="num">200</td></tr>
+          <tr><td>Laboratory</td><td class="id">contC</td><td class="num">200</td><td class="num">85</td><td class="num">200</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="ps-functionality">Expected functionality</h2>
+    <h3>1. Placement recommendations (priority efficiency)</h3>
+    <ul>
+      <li>When new stock arrives, automatically suggest <strong>where to place each item</strong> based on available space and priority.</li>
+      <li>If space is insufficient, recommend <strong>rearranging existing items</strong> or <strong>moving lower-priority items</strong> to less accessible zones.</li>
+      <li>Keep <strong>high-priority items</strong> easily accessible and in their preferred zones.</li>
+    </ul>
+    <h3>2. Item search and retrieval</h3>
+    <ul>
+      <li>Suggest the exact <strong>module and position</strong>.</li>
+      <li>Choose the item by ease of retrieval, closeness to expiry, and similar factors.</li>
+      <li>Give <strong>retrieval instructions</strong> that minimise movement of other items.</li>
+      <li>Let the astronaut put the item back in a different container and record that.</li>
+      <li>Log who retrieved it, when, and from where.</li>
+    </ul>
+    <h3>3. Rearrangement recommendations</h3>
+    <ul>
+      <li>If a new stock file arrives and space is short, suggest which low-priority items can be <strong>relocated</strong>.</li>
+      <li>Minimise time spent moving items, and show a <strong>step-by-step movement plan</strong>.</li>
+    </ul>
+    <h3>4. Waste management and return planning</h3>
+    <ul>
+      <li>Track items that become waste (expired or used up) and mark them for disposal.</li>
+      <li>When undocking is triggered: move all waste to the undocking module, respect its weight limit, and generate a manifest for cargo return.</li>
+      <li>Free up space after undocking.</li>
+    </ul>
+    <h3>5. Time simulation</h3>
+    <ul>
+      <li>A <strong>Next day</strong> button simulates one day; a <strong>Fast-forward X days</strong> button simulates several. Both take the items used per day as input.</li>
+      <li>Items past their expiry date or with no uses left are waste. This also supports mission planning.</li>
+    </ul>
+    <h3>6. Docker deployment</h3>
+    <div class="doc-callout"><p><strong>Hard requirement.</strong> The repository must build with Docker from the <code>ubuntu:22.04</code> base image, with a Dockerfile at the root that starts the application and exposes the APIs on port 8000. Submissions that don't build this way can't be auto-tested and won't be considered.</p></div>
+    <pre class="code"><span class="c"># Build and run</span>
+docker build -t my-app .
+docker run -p 8000:8000 --network=host my-app</pre>
+    <p style="margin-top:12px">The server must listen on <code>0.0.0.0</code>, not <code>127.0.0.1</code>.</p>
+
+    <h2 id="ps-api">API reference</h2>
+    <p>All routes are served on port 8000. Extra endpoints are allowed, but these must exist and be used for their stated purpose. Each entry links into this app where the feature lives.</p>
+
+    <h3>Placement</h3>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/placement</span><span class="what hide-sm">Placement recommendations</span></summary>
+      <div class="endpoint-body">
+        <span class="label">Request</span>
+<pre class="code">{
+  <span class="k">"items"</span>: [{ <span class="k">"itemId"</span>: <span class="t">string</span>, <span class="k">"name"</span>: <span class="t">string</span>, <span class="k">"width"</span>: <span class="t">number</span>, <span class="k">"depth"</span>: <span class="t">number</span>, <span class="k">"height"</span>: <span class="t">number</span>,
+              <span class="k">"priority"</span>: <span class="t">number</span>, <span class="k">"expiryDate"</span>: <span class="t">string</span> <span class="c">// ISO</span>, <span class="k">"usageLimit"</span>: <span class="t">number</span>, <span class="k">"preferredZone"</span>: <span class="t">string</span> }],
+  <span class="k">"containers"</span>: [{ <span class="k">"containerId"</span>: <span class="t">string</span>, <span class="k">"zone"</span>: <span class="t">string</span>, <span class="k">"width"</span>: <span class="t">number</span>, <span class="k">"depth"</span>: <span class="t">number</span>, <span class="k">"height"</span>: <span class="t">number</span> }]
+}</pre>
+        <span class="label">Response</span>
+<pre class="code">{
+  <span class="k">"success"</span>: <span class="t">boolean</span>,
+  <span class="k">"placements"</span>: [{ <span class="k">"itemId"</span>, <span class="k">"containerId"</span>, <span class="k">"position"</span>: { <span class="k">"startCoordinates"</span>: {width, depth, height}, <span class="k">"endCoordinates"</span>: {…} } }],
+  <span class="k">"rearrangements"</span>: [{ <span class="k">"step"</span>, <span class="k">"action"</span>: <span class="s">"move" | "remove" | "place"</span>, <span class="k">"itemId"</span>, <span class="k">"fromContainer"</span>, <span class="k">"fromPosition"</span>, <span class="k">"toContainer"</span>, <span class="k">"toPosition"</span> }]
+}</pre>
+        <a class="btn btn-sm" href="#/intake" style="justify-self:start">Open cargo intake<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </details>
+
+    <h3>Search and retrieval</h3>
+    <details class="endpoint">
+      <summary><span class="method get">GET</span><span class="path">/api/search</span><span class="what hide-sm">Locate an item</span></summary>
+      <div class="endpoint-body">
+        <p>Query: <code>itemId</code> or <code>itemName</code>, optional <code>userId</code>. Returns <code>found</code>, the <code>item</code> with container, zone and position, and <code>retrievalSteps</code> with actions <code>remove</code>, <code>setAside</code>, <code>retrieve</code>, <code>placeBack</code>.</p>
+        <a class="btn btn-sm" href="#/retrieve" style="justify-self:start">Open find &amp; retrieve<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a>
+      </div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/retrieve</span><span class="what hide-sm">Record a use</span></summary>
+      <div class="endpoint-body"><p>Body: <code>itemId</code>, <code>userId</code>, <code>timestamp</code>. Each retrieval counts as one use of the item.</p></div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/place</span><span class="what hide-sm">Record a new position</span></summary>
+      <div class="endpoint-body"><p>Body: <code>itemId</code>, <code>userId</code>, <code>timestamp</code>, <code>containerId</code>, <code>position</code> with start and end coordinates.</p></div>
+    </details>
+
+    <h3>Waste management</h3>
+    <details class="endpoint">
+      <summary><span class="method get">GET</span><span class="path">/api/waste/identify</span><span class="what hide-sm">List waste</span></summary>
+      <div class="endpoint-body"><p>Returns <code>wasteItems</code> with <code>reason</code> (<span class="mono">"Expired"</span> or <span class="mono">"Out of Uses"</span>), container and position.</p>
+        <a class="btn btn-sm" href="#/waste" style="justify-self:start">Open waste &amp; return<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a></div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/waste/return-plan</span><span class="what hide-sm">Plan the undocking load</span></summary>
+      <div class="endpoint-body"><p>Body: <code>undockingContainerId</code>, <code>undockingDate</code>, <code>maxWeight</code>. Returns <code>returnPlan</code> steps, <code>retrievalSteps</code>, and a <code>returnManifest</code> with items, total volume and total weight.</p></div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/waste/complete-undocking</span><span class="what hide-sm">Confirm undocking</span></summary>
+      <div class="endpoint-body"><p>Body: <code>undockingContainerId</code>, <code>timestamp</code>. Returns <code>itemsRemoved</code>.</p></div>
+    </details>
+
+    <h3>Time simulation</h3>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/simulate/day</span><span class="what hide-sm">Advance the clock</span></summary>
+      <div class="endpoint-body"><p>Body: <code>numOfDays</code> or <code>toTimestamp</code>, and <code>itemsToBeUsedPerDay</code> (by ID or name). Returns <code>newDate</code> and <code>changes</code>: <code>itemsUsed</code>, <code>itemsExpired</code>, <code>itemsDepletedToday</code>.</p>
+        <a class="btn btn-sm" href="#/simulate" style="justify-self:start">Open time simulation<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a></div>
+    </details>
+
+    <h3>Import and export</h3>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/import/items</span><span class="what hide-sm">Upload item CSV</span></summary>
+      <div class="endpoint-body"><p>Form data with a CSV file. Returns <code>itemsImported</code> and row-level <code>errors</code>.</p></div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method post">POST</span><span class="path">/api/import/containers</span><span class="what hide-sm">Upload container CSV</span></summary>
+      <div class="endpoint-body"><p>Form data with a CSV file. Returns <code>containersImported</code> and row-level <code>errors</code>.</p></div>
+    </details>
+    <details class="endpoint">
+      <summary><span class="method get">GET</span><span class="path">/api/export/arrangement</span><span class="what hide-sm">Download layout CSV</span></summary>
+      <div class="endpoint-body"><pre class="code">Item ID,Container ID,Coordinates (W1,D1,H1),(W2,D2,H2)
+001,contA,(0,0,0),(10,10,20)
+002,contB,(0,0,0),(15,15,50)</pre></div>
+    </details>
+
+    <h3>Logging</h3>
+    <details class="endpoint">
+      <summary><span class="method get">GET</span><span class="path">/api/logs</span><span class="what hide-sm">Query the activity log</span></summary>
+      <div class="endpoint-body"><p>Query: <code>startDate</code>, <code>endDate</code>, optional <code>itemId</code>, <code>userId</code>, <code>actionType</code> (<span class="mono">placement</span>, <span class="mono">retrieval</span>, <span class="mono">rearrangement</span>, <span class="mono">disposal</span>). Returns <code>logs</code> with timestamp, user, action, item and details.</p>
+        <a class="btn btn-sm" href="#/log" style="justify-self:start">Open activity log<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a></div>
+    </details>
+
+    <h2 id="ps-flow">Example flow</h2>
+    <ol>
+      <li>The system starts with empty containers. The frontend calls <code>/api/import/containers</code> with a CSV of every container on board: IDs, zones and dimensions.</li>
+      <li>A resupply mission arrives. <code>/api/import/items</code> uploads the incoming items and their properties.</li>
+      <li><code>/api/placement</code> computes placements that keep high-priority items accessible.</li>
+      <li>Astronauts locate items with <code>/api/search</code> and log each use with <code>/api/retrieve</code>, which decrements the item's uses.</li>
+      <li>Items are put back anywhere and recorded with <code>/api/place</code>, hundreds of times a day.</li>
+      <li><code>/api/waste/identify</code> flags expired or used-up items; <code>/api/waste/return-plan</code> plans moving them to the undocking module.</li>
+      <li><code>/api/simulate/day</code> moves time forward, applying expiry and daily usage.</li>
+      <li>All actions are recorded and reviewable through <code>/api/logs</code>.</li>
+    </ol>
+
+    <h2 id="ps-evaluation">Evaluation</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Criterion</th><th>Weight</th><th>What it measures</th></tr></thead>
+        <tbody>
+          <tr><td>Retrieval efficiency</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:100%"></i></span><span class="num">20%</span></div></td><td>How quickly items can be retrieved with minimal movement of others</td></tr>
+          <tr><td>UI/UX design</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:100%"></i></span><span class="num">20%</span></div></td><td>Interface clarity, ease of use, overall experience</td></tr>
+          <tr><td>Priority efficiency</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:75%"></i></span><span class="num">15%</span></div></td><td>How well higher-priority items are regarded</td></tr>
+          <tr><td>Rearrangement efficiency</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:75%"></i></span><span class="num">15%</span></div></td><td>Reorganisation proposals with minimal item movements</td></tr>
+          <tr><td>Time taken by code</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:50%"></i></span><span class="num">10%</span></div></td><td>Speed and efficiency of every calculation</td></tr>
+          <tr><td>Waste management</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:50%"></i></span><span class="num">10%</span></div></td><td>Tracking, identifying and organising waste for return</td></tr>
+          <tr><td>Logging accuracy</td><td><div class="weight-cell"><span class="weight-bar"><i style="width:50%"></i></span><span class="num">10%</span></div></td><td>How well item movements and status changes are recorded</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>Scoring</h3>
+    <ol>
+      <li><strong>Objective assessment.</strong> Every submission runs against standardised test scenarios by an automatic checker, judged on correctness and run time.</li>
+      <li><strong>Relative ranking.</strong> Top submissions move to manual evaluation, where judges assess UI/UX and additional features.</li>
+    </ol>
+
+    <h2 id="ps-deliverables">Deliverables</h2>
+    <ul>
+      <li>A Dockerfile packaging the application: backend, frontend and, optionally, a database.</li>
+      <li>A brief report explaining the algorithms and code (under 5 MB).</li>
+      <li>A video demo of the frontend and its functions (under 2 minutes, under 10 MB).</li>
+    </ul>
+  </article>
+
+  <nav class="toc" aria-label="On this page">
+    <span class="label">On this page</span>
+    <ol>
+      <li><a href="#ps-background">Background</a></li>
+      <li><a href="#ps-objectives">Core objectives</a></li>
+      <li><a href="#ps-definitions">Definitions</a></li>
+      <li><a href="#ps-input">Input data</a></li>
+      <li><a href="#ps-functionality">Expected functionality</a></li>
+      <li><a href="#ps-api">API reference</a></li>
+      <li><a href="#ps-flow">Example flow</a></li>
+      <li><a href="#ps-evaluation">Evaluation</a></li>
+      <li><a href="#ps-deliverables">Deliverables</a></li>
+    </ol>
+  </nav>
+</div>

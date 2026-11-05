@@ -901,10 +901,115 @@ def api_logs():
     return jsonify({"success":True, "logs": filtered_logs})
 
 
-# --- 7. Functional UI Route ---
+# --- 7. Read-only views for the frontend (extra endpoints) ---
+def _box_volume(position: Dict) -> float:
+    start = position.get("startCoordinates", {})
+    end = position.get("endCoordinates", {})
+    return abs(
+        (end.get("width", 0) - start.get("width", 0))
+        * (end.get("depth", 0) - start.get("depth", 0))
+        * (end.get("height", 0) - start.get("height", 0))
+    )
+
+
+def _item_summary(item: Dict) -> Dict:
+    """Placed item plus the properties the UI shows (JSON-safe)."""
+    item_id = item.get("itemId")
+    props = item_properties.get(item_id, {}) or {}
+    expiry = props.get("expiry_date", props.get("expiryDate"))
+    if isinstance(expiry, (datetime.datetime, datetime.date)):
+        expiry = expiry.isoformat()
+    uses = props.get("usage_limit", props.get("usageLimit"))
+    container_id = item.get("containerId")
+    waste_reason = next(
+        (w.get("reason") for w in waste_items if str(w.get("itemId")) == str(item_id)), None
+    )
+    return {
+        "itemId": str(item_id),
+        "name": item.get("name"),
+        "containerId": container_id,
+        "zone": defined_containers.get(container_id, {}).get("zone"),
+        "position": item.get("position", {}),
+        "priority": props.get("priority"),
+        "mass": props.get("mass"),
+        "expiryDate": expiry if expiry not in ("N/A", "nan") else None,
+        "usesLeft": int(uses) if uses is not None else None,
+        "preferredZone": props.get("preferredZone"),
+        "waste": waste_reason,
+    }
+
+
+@app.route("/api/state", methods=['GET'])
+def api_state():
+    """Snapshot of zones, containers and counts for the dashboard."""
+    zones = []
+    placed_total = 0
+    for zone, container_ids in zone_wise_containers.items():
+        containers = []
+        for cid in container_ids:
+            c = defined_containers.get(cid)
+            if not c:
+                continue
+            items = current_stowage_state.get(cid, [])
+            capacity = float(c["width"]) * float(c["depth"]) * float(c["height"]) or 1.0
+            used = sum(_box_volume(i.get("position", {})) for i in items)
+            placed_total += len(items)
+            containers.append({
+                "containerId": str(cid),
+                "width": float(c["width"]),
+                "depth": float(c["depth"]),
+                "height": float(c["height"]),
+                "itemCount": len(items),
+                "fill": round(min(used / capacity, 1.0), 4),
+            })
+        zones.append({"zone": str(zone), "containers": containers})
+    return jsonify({
+        "success": True,
+        "simulatedDate": current_simulated_time.isoformat(),
+        "zones": zones,
+        "counts": {
+            "zones": len(zones),
+            "containers": len(defined_containers),
+            "itemsKnown": len(item_properties),
+            "itemsPlaced": placed_total,
+            "itemsPending": len(items_ids_to_place),
+            "waste": len(waste_items),
+            "logs": len(activity_log),
+        },
+    })
+
+
+@app.route("/api/items", methods=['GET'])
+def api_items():
+    """All placed items with their properties (used for lookup and tables)."""
+    items = [_item_summary(i) for items in current_stowage_state.values() for i in items]
+    return jsonify({"success": True, "items": items})
+
+
+@app.route("/api/containers/<container_id>", methods=['GET'])
+def api_container(container_id):
+    """One container with every item inside it, for the elevation drawing."""
+    c = defined_containers.get(container_id)
+    if not c:
+        abort(404, description=f"Container {container_id} not found.")
+    items = [_item_summary(i) for i in current_stowage_state.get(container_id, [])]
+    return jsonify({
+        "success": True,
+        "container": {
+            "containerId": str(container_id),
+            "zone": str(c.get("zone")),
+            "width": float(c["width"]),
+            "depth": float(c["depth"]),
+            "height": float(c["height"]),
+        },
+        "items": items,
+    })
+
+
+# --- 8. Functional UI Route ---
 @app.route("/")
 def index():
-    """Serves the main HTML page."""
+    """Serves the single-page frontend."""
     return render_template("index.html")
 
 @app.errorhandler(Exception)

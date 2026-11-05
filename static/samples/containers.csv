@@ -1,0 +1,16 @@
+zone,container_id,width_cm,depth_cm,height_cm
+Crew Quarters,contA,150,85,200
+Crew Quarters,contB,120,85,200
+Crew Quarters,contC,200,85,200
+Airlock,contD,100,85,200
+Airlock,contE,100,85,200
+Laboratory,contF,100,85,200
+Laboratory,contG,150,85,200
+Laboratory,contH,100,85,200
+Medical Bay,contI,120,85,200
+Medical Bay,contJ,100,85,200
+Storage Bay,contK,100,85,200
+Storage Bay,contL,200,85,200
+Storage Bay,contM,200,85,200
+Command Center,contN,100,85,200
+Command Center,contO,120,85,200

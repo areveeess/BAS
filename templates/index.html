@@ -1,253 +1,370 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BAS Stowage Management - Modern UI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="/static/css/styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151d2e">
+  <title>BAS Stowage · Cargo management for the station</title>
+  <link rel="preload" href="/static/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d24a0e'/%3E%3Cpath d='M9 12l7-4 7 4v8l-7 4-7-4z M9 12l7 4 7-4 M16 16v8' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
-<body class="bg-slate-950 text-slate-200 font-sans antialiased">
+<body>
 
-    <header class="bg-slate-900 shadow-md sticky top-0 z-50">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-semibold text-slate-100 flex items-center gap-3">
-                <i class="fas fa-boxes text-blue-500"></i>
-                <span>BAS Stowage Management</span>
-            </h1>
-        </nav>
+<!-- Icon set: authored 24px line icons, one stroke weight -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></symbol>
+    <symbol id="i-intake" viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="m8 9.5 4 4 4-4"/><path d="M4 14.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-stowage" viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="m4 7.5 8 4 8-4"/><path d="M12 11.5v9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-waste" viewBox="0 0 24 24"><path d="M4.5 6.5h15"/><path d="M9.5 6.5v-2h5v2"/><path d="m6.5 6.5 1 13h9l1-13"/><path d="M10.5 10.5v6M13.5 10.5v6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><circle cx="4.75" cy="6.5" r=".75"/><circle cx="4.75" cy="12" r=".75"/><circle cx="4.75" cy="17.5" r=".75"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5v-11"/><path d="m8 8.5 4-4 4 4"/><path d="M4 14.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v11"/><path d="m8 11.5 4 4 4-4"/><path d="M4 14.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4"/><circle cx="12" cy="16.75" r=".6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="M4.5 6v12l7.5-6z"/><path d="M12 6v12l7.5-6z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 7.5h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m16 8 4 4-4 4"/><path d="M8 8 4 12l4 4"/></symbol>
+    <symbol id="i-undock" viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="10" height="9" rx="1.5"/><path d="M13.5 12H20.5"/><path d="m17.5 9 3 3-3 3"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 7.5 12 3.5l8 4v9l-8 4-8-4z"/><path d="m4 7.5 8 4 8-4"/><path d="M12 11.5v9"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell" id="shell">
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="rail" id="rail" aria-label="Primary">
+    <a class="brand" href="#/overview">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M5 8l7-4 7 4v8l-7 4-7-4z M5 8l7 4 7-4 M12 12v8"/></svg></span>
+      <span class="brand-name">BAS Stowage<span class="brand-sub">Cargo management</span></span>
+    </a>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <a href="#/overview" data-route="overview"><svg class="icon"><use href="#i-overview"/></svg>Overview</a>
+        <a href="#/intake" data-route="intake"><svg class="icon"><use href="#i-intake"/></svg>Cargo intake<span class="badge" id="nav-pending" hidden></span></a>
+        <a href="#/stowage" data-route="stowage"><svg class="icon"><use href="#i-stowage"/></svg>Stowage map</a>
+        <a href="#/retrieve" data-route="retrieve"><svg class="icon"><use href="#i-search"/></svg>Find &amp; retrieve</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-heading">Mission</div>
+        <a href="#/waste" data-route="waste"><svg class="icon"><use href="#i-waste"/></svg>Waste &amp; return<span class="badge is-crit" id="nav-waste" hidden></span></a>
+        <a href="#/simulate" data-route="simulate"><svg class="icon"><use href="#i-clock"/></svg>Time simulation</a>
+        <a href="#/log" data-route="log"><svg class="icon"><use href="#i-log"/></svg>Activity log</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-heading">Reference</div>
+        <a href="#/problem" data-route="problem"><svg class="icon"><use href="#i-doc"/></svg>Problem statement</a>
+      </div>
+    </nav>
+
+    <div class="rail-foot">
+      <div>
+        <div class="clock-label">Mission date</div>
+        <div class="clock-row">
+          <span class="clock-date" id="rail-date">—</span>
+          <button class="btn-rail" type="button" data-action="next-day" title="Advance the simulation by one day">
+            <svg class="icon icon-sm"><use href="#i-play"/></svg>Next day
+          </button>
+        </div>
+      </div>
+      <div class="conn" id="conn"><span class="conn-dot"></span><span id="conn-text">Connecting…</span></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" id="nav-toggle" aria-label="Open navigation" aria-controls="rail" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <span class="topbar-title">BAS Stowage</span>
+      <span class="topbar-date" id="top-date"></span>
     </header>
 
-    <main class="container mx-auto px-6 py-10">
-        <div id="messageArea" class="notification-banner hidden"></div>
+    <!-- ================================================================= -->
+    <section class="view" id="view-overview" aria-labelledby="h-overview">
+      <div class="view-head">
+        <div>
+          <h1 id="h-overview">Overview</h1>
+          <p class="facts" id="ov-facts"><span>Loading station state…</span></p>
+        </div>
+        <div class="view-actions">
+          <a class="btn" href="/api/export/arrangement" download><svg class="icon"><use href="#i-download"/></svg>Export arrangement</a>
+          <a class="btn btn-primary" href="#/retrieve"><svg class="icon"><use href="#i-search"/></svg>Find an item</a>
+        </div>
+      </div>
 
-        <!-- ****MODIFIED GRID CLASS HERE**** -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-8">
-            <!-- Added lg:grid-cols-3 and 2xl:grid-cols-4 -->
-            <!-- Removed xl breakpoint -->
+      <div id="ov-setup"></div>
 
-            <!-- Card: Initialization -->
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="card-title">
-                        <i class="fas fa-cloud-upload-alt text-blue-400"></i>
-                        Initialization
-                    </h2>
-                    <p class="card-description">Upload data files and generate the initial placement plan.</p>
-                </div>
-                <div class="card-body space-y-4">
-                    <!-- Import Containers -->
-                    <form id="importContainersForm" class="space-y-3" enctype="multipart/form-data">
-                         <label class="file-upload-label">
-                            <input type="file" id="containersFile" name="containersFile" accept=".csv" required class="file-upload-input">
-                            <i class="fas fa-file-csv text-lg text-slate-500"></i>
-                            <span class="file-upload-text">Choose Containers CSV</span>
-                        </label>
-                        <button type="submit" class="button button-primary w-full justify-center">
-                            <i class="fas fa-upload"></i> Upload Containers
-                        </button>
-                        <pre id="containersResult" class="result-output hidden"></pre>
-                    </form>
-                    <hr class="subtle-divider">
-                    <!-- Import Items -->
-                    <form id="importItemsForm" class="space-y-3" enctype="multipart/form-data">
-                        <label class="file-upload-label">
-                            <input type="file" id="itemsFile" name="itemsFile" accept=".csv" required class="file-upload-input">
-                            <i class="fas fa-file-csv text-lg text-slate-500"></i>
-                            <span class="file-upload-text">Choose Items CSV</span>
-                         </label>
-                        <button type="submit" class="button button-primary w-full justify-center">
-                            <i class="fas fa-upload"></i> Upload Items
-                        </button>
-                        <pre id="itemsResult" class="result-output hidden"></pre>
-                    </form>
-                    <hr class="subtle-divider">
-                    <!-- Calculate Placement -->
-                    <div class="space-y-3">
-                        <h3 class="text-sm font-medium text-slate-400">Placement Generation</h3>
-                        <button id="triggerPlacementButton" class="button button-secondary w-full justify-center">
-                            <i class="fas fa-calculator"></i> Calculate Placement Plan
-                        </button>
-                        <pre id="placementResult" class="result-output hidden"></pre>
-                    </div>
-                </div>
-            </section>
+      <div class="grid-main-side">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Zones and containers</h2>
+            <span class="subtle">Bar shows volume in use</span>
+          </div>
+          <div class="zone-board" id="ov-zones"><div class="skeleton"><i></i><i></i><i></i></div></div>
+        </div>
 
-            <!-- Card: Item Operations -->
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="card-title">
-                        <i class="fas fa-cogs text-teal-400"></i>
-                        Item Operations
-                    </h2>
-                    <p class="card-description">Search for items and manage retrieval processes.</p>
-                </div>
-                <div class="card-body space-y-5">
-                    <!-- Search -->
-                    <form id="searchForm" class="space-y-3">
-                         <label for="searchQuery" class="form-label">Search Item Location</label>
-                         <div class="flex gap-2">
-                            <input type="text" id="searchQuery" name="searchQuery" placeholder="Enter Name or ID" required class="form-input flex-grow">
-                            <select id="searchType" name="searchType" class="form-select">
-                                <option value="itemName">Name</option>
-                                <option value="itemId">ID</option>
-                            </select>
-                            <button type="submit" class="button button-primary px-4 flex-shrink-0">
-                                <i class="fas fa-search"></i>
-                            </button>
-                        </div>
-                        <pre id="searchResult" class="result-output hidden"></pre>
-                    </form>
-                    <hr class="subtle-divider">
-                     <!-- Confirm Retrieval -->
-                     <div>
-                        <h3 class="text-sm font-medium text-slate-400 flex items-center gap-2 mb-2">
-                            <i class="fas fa-hand-paper text-orange-400"></i>Confirm Item Retrieval
-                        </h3>
-                        <form id="retrieveForm" class="space-y-3">
-                            <label for="retrieveItemId" class="form-label">Item ID to Retrieve</label>
-                            <input type="text" id="retrieveItemId" name="itemId" placeholder="Enter Item ID" required class="form-input w-full">
-                            <button type="submit" class="button button-primary w-full justify-center">
-                                <i class="fas fa-check-circle"></i> Confirm Retrieval
-                            </button>
-                        </form>
-                        <pre id="retrieveResult" class="result-output hidden mt-3"></pre>
-                    </div>
-                    <hr class="subtle-divider">
-                     <!-- Identify Waste -->
-                     <div>
-                        <h3 class="text-sm font-medium text-slate-400 flex items-center gap-2 mb-2"><i class="fas fa-recycle text-red-400"></i>Identify Waste</h3>
-                        <button id="identifyWasteButton" class="button button-secondary w-full justify-center">
-                           <i class="fas fa-search-dollar"></i> Identify Potentially Wasted Items
-                        </button>
-                        <pre id="wasteIdentifyResult" class="result-output hidden mt-3"></pre>
-                     </div>
-                     <hr class="subtle-divider">
-                     <!-- Waste Return Plan -->
-                     <div>
-                        <h3 class="text-sm font-medium text-slate-400 flex items-center gap-2 mb-2">
-                            <i class="fas fa-clipboard-list text-green-400"></i>Generate Waste Return Plan
-                        </h3>
-                        <form id="wasteReturnPlanForm" class="space-y-3">
-                            <label for="undockingContainerId" class="form-label">Undocking Container ID</label>
-                            <input type="text" id="undockingContainerId" name="undockingContainerId" placeholder="Enter Container ID" required class="form-input w-full">
+        <div style="display:grid; gap:20px">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Waste on board</h2>
+              <a class="btn btn-sm btn-ghost" href="#/waste">Plan return<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a>
+            </div>
+            <div id="ov-waste"><div class="skeleton"><i></i><i></i></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent activity</h2>
+              <a class="btn btn-sm btn-ghost" href="#/log">Full log<svg class="icon icon-sm"><use href="#i-arrow-right"/></svg></a>
+            </div>
+            <ul class="activity" id="ov-activity"><li><span class="subtle">Loading…</span></li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
-                            <label for="undockingDate" class="form-label">Undocking Date</label>
-                            <div class="flex gap-2">
-                                <input type="date" id="undockingDate" name="undockingDate" required class="form-input flex-grow">
-                                <button type="button" id="setCurrentDateButton" class="button button-secondary px-4 flex-shrink-0">
-                                    Use Current Date
-                                </button>
-                            </div>
+    <!-- ================================================================= -->
+    <section class="view" id="view-intake" aria-labelledby="h-intake">
+      <div class="view-head">
+        <div>
+          <h1 id="h-intake">Cargo intake</h1>
+          <p>Load the station's containers and the incoming manifest, then compute where each item goes. Higher-priority items are kept in their preferred zone and nearest the open face.</p>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="load-sample"><svg class="icon"><use href="#i-file"/></svg>Load sample manifest</button>
+        </div>
+      </div>
 
-                            <label for="maxWeight" class="form-label">Maximum Weight (kg)</label>
-                            <input type="number" id="maxWeight" name="maxWeight" placeholder="Enter Max Weight" required min="1" class="form-input w-full">
+      <div class="grid-2">
+        <div class="drop" id="drop-containers" data-endpoint="/api/import/containers" data-kind="containers">
+          <div class="drop-head"><svg class="icon"><use href="#i-stowage"/></svg><h3>Containers</h3></div>
+          <div class="drop-cols">zone, container_id, width_cm, depth_cm, height_cm</div>
+          <div class="drop-file" data-role="file">Drop a CSV here or choose a file.</div>
+          <div class="drop-actions">
+            <span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg>Choose CSV</span>
+            <a class="btn btn-sm btn-ghost" href="/static/samples/containers.csv" download>Template</a>
+          </div>
+          <input type="file" accept=".csv" data-role="input" aria-label="Choose CSV file">
+          <div class="drop-result" data-role="result"></div>
+        </div>
 
-                            <button type="submit" class="button button-primary w-full justify-center">
-                                <i class="fas fa-clipboard-check"></i> Generate Return Plan
-                            </button>
-                        </form>
-                        <pre id="wasteReturnPlanResult" class="result-output hidden mt-3"></pre>
-                     </div>
-                </div>
-            </section>
+        <div class="drop" id="drop-items" data-endpoint="/api/import/items" data-kind="items">
+          <div class="drop-head"><svg class="icon"><use href="#i-cube"/></svg><h3>Items manifest</h3></div>
+          <div class="drop-cols">item_id, name, width_cm, depth_cm, height_cm, mass_kg, priority, expiry_date, usage_limit, preferred_zone</div>
+          <div class="drop-file" data-role="file">Drop a CSV here or choose a file.</div>
+          <div class="drop-actions">
+            <span class="btn btn-sm" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg>Choose CSV</span>
+            <a class="btn btn-sm btn-ghost" href="/static/samples/items.csv" download>Template</a>
+          </div>
+          <input type="file" accept=".csv" data-role="input" aria-label="Choose CSV file">
+          <div class="drop-result" data-role="result"></div>
+        </div>
+      </div>
 
-            <!-- Card: Simulation -->
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="card-title">
-                        <i class="fas fa-forward text-indigo-400"></i>
-                        Day Simulation
-                    </h2>
-                     <p class="card-description">Simulate daily operations and observe stock changes.</p>
-                </div>
-                <div class="card-body">
-                    <form id="simulateForm" class="space-y-4">
-                        <div>
-                            <label for="simulateDays" class="form-label">Number of Days to Simulate</label>
-                            <input type="number" id="simulateDays" name="numOfDays" value="1" min="1" required class="form-input w-full">
-                        </div>
-                        <div>
-                             <label for="simulateItems" class="form-label">Daily Items Used <span class="text-slate-500 text-xs">(Optional, comma-separated IDs)</span></label>
-                             <input type="text" id="simulateItems" name="itemsToBeUsedPerDay" placeholder="item-123, item-456" class="form-input w-full">
-                        </div>
-                        <button type="submit" class="button button-primary w-full justify-center">
-                            <i class="fas fa-play-circle"></i> Run Simulation
-                        </button>
-                    </form>
-                     <pre id="simulateResult" class="result-output hidden mt-4"></pre>
-                </div>
-            </section>
+      <div class="panel" style="margin-top:20px">
+        <div class="run-bar">
+          <div>
+            <h2 style="font-size:15px">Placement plan</h2>
+            <p class="muted" id="run-status">Import containers and items, then compute placement.</p>
+          </div>
+          <button class="btn btn-primary btn-lg" type="button" id="run-placement"><svg class="icon"><use href="#i-calc"/></svg>Compute placement</button>
+        </div>
+        <div id="placement-out"></div>
+      </div>
+    </section>
 
-             <!-- Card: Export & Logs -->
-            <section class="card">
-                <div class="card-header">
-                    <h2 class="card-title">
-                        <i class="fas fa-database text-emerald-400"></i>
-                        Export & Logs
-                    </h2>
-                     <p class="card-description">Download stowage data and filter activity records.</p>
-                </div>
-                <div class="card-body space-y-5">
-                    <!-- Export -->
-                     <div>
-                        <h3 class="text-sm font-medium text-slate-400 mb-2">Export Data</h3>
-                        <a href="/api/export/arrangement" download class="button button-secondary w-full justify-center">
-                            <i class="fas fa-download"></i> Export Current Arrangement (CSV)
-                        </a>
-                    </div>
-                    <hr class="subtle-divider">
-                    <!-- Activity Logs -->
-                    <div>
-                        <h3 class="text-sm font-medium text-slate-400 flex items-center gap-2 mb-2">
-                            <i class="fas fa-file-alt text-blue-400"></i>Activity Logs
-                        </h3>
-                        <form id="logsForm" class="space-y-3">
-                            <label for="startDate" class="form-label">Start Date</label>
-                            <div class="flex gap-2">
-                                <input type="date" id="startDate" name="startDate" class="form-input flex-grow">
-                                <button type="button" id="setEarliestDateButton" class="button button-secondary px-4 flex-shrink-0">
-                                    Earliest Date
-                                </button>
-                            </div>
+    <!-- ================================================================= -->
+    <section class="view" id="view-stowage" aria-labelledby="h-stowage">
+      <div class="view-head">
+        <div>
+          <h1 id="h-stowage">Stowage map</h1>
+          <p>Each container is drawn as you'd see it from its open face. Darker boxes sit at the front; lighter ones are deeper inside.</p>
+        </div>
+        <div class="view-actions">
+          <a class="btn" href="/api/export/arrangement" download><svg class="icon"><use href="#i-download"/></svg>Export arrangement CSV</a>
+        </div>
+      </div>
 
-                            <label for="endDate" class="form-label">End Date</label>
-                            <div class="flex gap-2">
-                                <input type="date" id="endDate" name="endDate" class="form-input flex-grow">
-                                <button type="button" id="setLatestDateButton" class="button button-secondary px-4 flex-shrink-0">
-                                    Latest Date
-                                </button>
-                            </div>
+      <div class="grid-side-main">
+        <div class="panel">
+          <div class="panel-head" style="padding:10px 12px">
+            <input class="input" type="search" id="cont-filter" placeholder="Filter containers or zones" aria-label="Filter containers">
+          </div>
+          <div class="cont-list" id="cont-list"><div class="skeleton"><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <div style="display:grid; gap:20px; min-width:0">
+          <div class="panel" id="elev-panel">
+            <div class="empty"><h3>Pick a container</h3><p>Choose a container on the left to see what's inside and how it's packed.</p></div>
+          </div>
+          <div class="panel" id="cont-items" hidden></div>
+        </div>
+      </div>
+    </section>
 
-                            <label for="itemId" class="form-label">Item ID</label>
-                            <input type="text" id="itemId" name="itemId" placeholder="Enter Item ID" class="form-input w-full">
+    <!-- ================================================================= -->
+    <section class="view" id="view-retrieve" aria-labelledby="h-retrieve">
+      <div class="view-head">
+        <div>
+          <h1 id="h-retrieve">Find &amp; retrieve</h1>
+          <p>Search by item ID or name. You'll get its exact position and the fewest moves needed to reach it. Recording a retrieval uses up one of the item's uses.</p>
+        </div>
+      </div>
 
-                            <label for="userId" class="form-label">User ID</label>
-                            <input type="text" id="userId" name="userId" placeholder="Enter User ID" class="form-input w-full">
+      <form class="searchbar" id="search-form" autocomplete="off" role="search">
+        <svg class="icon search-icon"><use href="#i-search"/></svg>
+        <input class="input" id="search-q" placeholder="Item ID or name, e.g. 042 or First Aid Kit" aria-label="Item ID or name"
+               role="combobox" aria-expanded="false" aria-controls="search-suggest" aria-autocomplete="list">
+        <button class="btn btn-primary btn-lg" type="submit">Locate</button>
+        <ul class="suggest" id="search-suggest" role="listbox" hidden></ul>
+      </form>
 
-                            <label for="actionType" class="form-label">Action Type</label>
-                            <input type="text" id="actionType" name="actionType" placeholder="Enter Action Type" class="form-input w-full">
+      <div id="retrieve-out" style="margin-top:24px">
+        <div class="panel"><div class="empty">
+          <h3>Nothing selected yet</h3>
+          <p>Start typing to see matching items. Results list the zone, container, and how many items stand in the way.</p>
+        </div></div>
+      </div>
+    </section>
 
-                            <button type="submit" class="button button-primary w-full justify-center">
-                                <i class="fas fa-search"></i> Search Logs
-                            </button>
-                        </form>
-                        <pre id="logsResult" class="result-output hidden mt-3"></pre>
-                    </div>
-                    <hr class="subtle-divider">
-                </div>
-            </section>
+    <!-- ================================================================= -->
+    <section class="view" id="view-waste" aria-labelledby="h-waste">
+      <div class="view-head">
+        <div>
+          <h1 id="h-waste">Waste &amp; return</h1>
+          <p>Items that expired or ran out of uses are flagged here. Before a resupply module undocks, plan which waste goes into it within its weight limit.</p>
+        </div>
+        <div class="view-actions">
+          <button class="btn" type="button" id="waste-refresh"><svg class="icon"><use href="#i-search"/></svg>Re-scan for waste</button>
+        </div>
+      </div>
 
-        </div> <!-- End grid -->
-    </main>
+      <div class="grid-main-side">
+        <div class="panel">
+          <div class="panel-head"><h2>Flagged waste</h2><span class="subtle" id="waste-count"></span></div>
+          <div id="waste-list"><div class="skeleton"><i></i><i></i></div></div>
+        </div>
 
-    <footer class="text-center py-6 mt-10 border-t border-slate-800">
-        <p class="text-xs text-slate-500">© 2023 BAS Stowage Management System. All rights reserved.</p>
-    </footer>
+        <form class="panel" id="return-form">
+          <div class="panel-head"><h2>Return plan</h2></div>
+          <div class="panel-body" style="display:grid; gap:12px">
+            <label class="field"><span>Undocking container</span>
+              <select class="select" id="rp-container" required></select>
+            </label>
+            <label class="field"><span>Undocking date</span>
+              <input class="input" type="date" id="rp-date" required>
+            </label>
+            <label class="field"><span>Weight limit <span class="hint">kg</span></span>
+              <input class="input num" type="number" id="rp-weight" min="1" step="0.1" value="500" required>
+            </label>
+            <button class="btn btn-primary" type="submit"><svg class="icon"><use href="#i-undock"/></svg>Generate return plan</button>
+          </div>
+        </form>
+      </div>
 
-    <script src="/static/js/main.js"></script>
+      <div id="return-out" style="margin-top:20px"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <section class="view" id="view-simulate" aria-labelledby="h-simulate">
+      <div class="view-head">
+        <div>
+          <h1 id="h-simulate">Time simulation</h1>
+          <p>Move the mission clock forward. Each simulated day uses the items you list once; anything past its expiry date or out of uses becomes waste.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body" style="display:grid; gap:18px">
+          <div class="sim-clock">
+            <span class="sim-date" id="sim-date">—</span>
+            <span class="muted" id="sim-weekday"></span>
+          </div>
+
+          <div class="field">
+            <span>Items used each day <span class="hint">Search and add; leave empty to just advance time</span></span>
+            <div class="token-input" id="sim-tokens">
+              <input id="sim-item-q" placeholder="Add item by ID or name" aria-label="Add item used per day" autocomplete="off">
+              <ul class="suggest" id="sim-suggest" role="listbox" hidden></ul>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <button class="btn btn-primary btn-lg" type="button" id="sim-next"><svg class="icon"><use href="#i-play"/></svg>Next day</button>
+            <span class="subtle" style="align-self:center">or</span>
+            <label class="field"><span>Days</span><input class="input num" type="number" id="sim-days" min="1" max="3650" value="7"></label>
+            <button class="btn btn-lg" type="button" id="sim-ff"><svg class="icon"><use href="#i-forward"/></svg>Fast-forward</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-head"><h2>Simulation history</h2><span class="subtle">This session</span></div>
+        <ul class="timeline" id="sim-history">
+          <li><span class="subtle">No days simulated yet.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <section class="view" id="view-log" aria-labelledby="h-log">
+      <div class="view-head">
+        <div>
+          <h1 id="h-log">Activity log</h1>
+          <p>Every placement, search, retrieval, import and simulation step, with who did it and when.</p>
+        </div>
+      </div>
+
+      <form class="panel" id="log-form">
+        <div class="panel-body form-row">
+          <label class="field"><span>From</span><input class="input" type="date" id="lg-start"></label>
+          <label class="field"><span>To</span><input class="input" type="date" id="lg-end"></label>
+          <label class="field"><span>Action</span>
+            <select class="select" id="lg-action">
+              <option value="">All actions</option>
+              <option value="placement">Placement</option>
+              <option value="retrieve">Retrieval</option>
+              <option value="search">Search</option>
+              <option value="rearrangement">Rearrangement</option>
+              <option value="disposal">Disposal</option>
+              <option value="import">Import</option>
+              <option value="export">Export</option>
+              <option value="simulation">Simulation</option>
+            </select>
+          </label>
+          <label class="field"><span>Item ID</span><input class="input mono" id="lg-item" placeholder="Any"></label>
+          <label class="field"><span>User</span><input class="input" id="lg-user" placeholder="Any"></label>
+          <div style="display:flex; gap:8px">
+            <button class="btn btn-primary" type="submit">Apply</button>
+            <button class="btn btn-ghost" type="reset">Clear</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="panel" style="margin-top:20px">
+        <div id="log-out"><div class="skeleton"><i></i><i></i><i></i></div></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <section class="view" id="view-problem" aria-labelledby="h-problem">
+      {% include "problem.html" %}
+    </section>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/static/js/app.js"></script>
 </body>
 </html>
